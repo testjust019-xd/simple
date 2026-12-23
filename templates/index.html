@@ -1,68 +1,83 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b16">
-  <meta name="description" content="SIMPLE Downloader — votre espace multimédia local.">
-  <title>SIMPLE — Media Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08091b">
+  <meta name="description" content="SIMPLE Downloader — téléchargez et convertissez vos médias autorisés.">
+  <title>SIMPLE Downloader — Media Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <div class="shell">
-    <aside class="sidebar glass">
-      <a class="brand" href="#"><span class="brand-mark">S</span><span>SIMPLE<small>MEDIA STUDIO</small></span></a>
-      <div class="nav-label">WORKSPACE</div>
-      <a class="nav-item active" href="#home"><span>✳</span> Téléchargeur</a>
-      <a class="nav-item" href="#queue"><span>▤</span> Activité <i id="nav-count">0</i></a>
-      <div class="side-bottom">
-        <div class="local-card"><span class="live-dot"></span><div><b>Traitement local</b><small>Vos fichiers restent sur cet appareil.</small></div></div>
-        <div class="side-version">SIMPLE STUDIO <span>v1.0</span></div>
-      </div>
-    </aside>
+<div class="aurora aurora-a"></div><div class="aurora aurora-b"></div><div class="stars"></div>
+<div class="app-shell">
+  <aside class="sidebar glass">
+    <a class="brand" href="#home"><span class="brand-logo">S<span>✦</span></span><span><b>SIMPLE</b><small>DOWNLOADER</small></span></a>
+    <div class="side-caption">ESPACE DE TRAVAIL</div>
+    <nav class="side-nav">
+      <a class="nav-link active" href="#home"><span>⌂</span>Accueil</a>
+      <a class="nav-link" href="#downloads"><span>⇩</span>Téléchargements</a>
+      <a class="nav-link" href="#tools"><span>⟳</span>Convertisseur</a>
+      <a class="nav-link" href="#history"><span>◷</span>Historique</a>
+      <a class="nav-link" href="#settings"><span>⚙</span>Paramètres</a>
+      <a class="nav-link" href="#about"><span>ⓘ</span>À propos</a>
+    </nav>
+    <div class="sidebar-spacer"></div>
+    <div class="premium-card"><div class="gem">✧</div><b>Simple. Puissant.</b><p>Un espace unique pour vos médias.</p><a href="#tools">Découvrir les outils <span>→</span></a></div>
+    <div class="theme-row"><span>Thème lumineux</span><button id="theme-toggle" class="switch" aria-label="Basculer le thème"><i></i></button></div>
+    <div class="side-foot">SIMPLE v2.0.0 <span>Made with ♥ by FROST-XD</span></div>
+  </aside>
 
-    <main id="home" class="main">
-      <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> Media downloader</div><div class="top-actions"><span class="status-pill"><i></i> Système prêt</span><button class="avatar" aria-label="Profil">S</button></div></header>
-      <section class="hero">
-        <div class="eyebrow"><span></span> YOUR PERSONAL MEDIA WORKSPACE</div>
-        <h1>Tout votre média.<br><em>Au même endroit.</em></h1>
-        <p>Collez un lien, choisissez votre format et laissez SIMPLE s'occuper du reste.</p>
-      </section>
+  <main class="main-content" id="home">
+    <header class="topbar"><div class="crumb">WORKSPACE <span>/</span> DOWNLOADER</div><div class="top-right"><span class="system-status"><i></i> Système opérationnel</span><a class="creator-pill" href="#about">✦ FROST-XD <small>Dev · Creator</small></a><button class="round-icon" id="fullscreen-btn" title="Plein écran">⛶</button></div></header>
+    <section class="hero"><div class="hero-copy"><div class="eyebrow"><i></i> YOUR ALL-IN-ONE MEDIA TOOL</div><h1>Votre univers média,<br><em>sans limites.</em></h1><p>Téléchargez, extrayez et convertissez vos contenus autorisés depuis un seul espace.</p><div class="hero-badges"><span>⚡ Ultra rapide</span><span>⬡ Traitement local</span><span>∞ Multi-outils</span></div></div><div class="hero-orb"><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-core">S<span>✦</span></div><div class="orb-caption">MEDIA STUDIO <i>•</i> v2</div></div></section>
 
-      <section class="workspace-grid">
-        <div class="panel glass download-panel">
-          <div class="panel-heading"><div><div class="eyebrow muted">NEW DOWNLOAD</div><h2>Ajouter un téléchargement</h2></div><span class="step">01 <b>/</b> 03</span></div>
+    <section class="main-grid">
+      <div class="center-column">
+        <section class="panel downloader-panel">
+          <div class="source-tabs" role="group" aria-label="Moteur de téléchargement">
+            <button class="source-tab selected" data-engine="ytdlp">◎ Toutes sources</button><button class="source-tab" data-engine="ytdlp">▶ YouTube</button><button class="source-tab" data-engine="gallerydl">▣ Galeries</button><button class="source-tab" data-engine="spotdl">♫ Musique</button><button class="source-tab" data-engine="ytdlp">••• Autres</button>
+          </div>
           <form id="download-form">
-            <label for="url">Lien du média</label>
-            <div class="url-box"><span class="link-icon">↗</span><input id="url" type="url" placeholder="https://…" required autocomplete="url"><button type="button" id="paste-btn" class="paste-btn">Coller</button></div>
-            <div class="field-row">
-              <div class="field"><label for="engine">Moteur</label><div class="select-wrap"><select id="engine"><option value="ytdlp">yt-dlp · Vidéo & audio</option><option value="gallerydl">gallery-dl · Galeries</option><option value="spotdl">spotDL · Musique autorisée</option></select></div></div>
-              <div class="field"><label for="format">Format de sortie</label><div class="select-wrap"><select id="format"><option value="best">Meilleur format disponible</option><option value="mp4">MP4 · Vidéo</option><option value="mp3">MP3 · Audio</option><option value="m4a">M4A · Audio</option><option value="wav">WAV · Audio</option></select></div></div>
+            <label class="sr-only" for="url">Lien du média</label>
+            <div class="url-field"><span class="url-symbol">↗</span><input id="url" type="url" placeholder="Collez l’URL ici… (YouTube, TikTok, Instagram, etc.)" required autocomplete="url"><button type="button" id="paste-btn" class="paste-btn">Coller</button><button class="analyze-btn" type="button" id="analyze-btn">⌕ Analyser</button></div>
+            <div class="advanced-title"><span>⚙ Options avancées</span><span class="advanced-note">Qualité selon la source</span></div>
+            <div class="options-grid">
+              <div class="option-card"><label for="format">◉ <span>Format</span></label><select id="format"><option value="best">Original</option><option value="mp4">MP4</option><option value="mp3">MP3</option><option value="m4a">M4A</option><option value="wav">WAV</option></select></div>
+              <div class="option-card"><label for="quality">▣ <span>Qualité vidéo</span></label><select id="quality"><option value="best">Automatique</option><option value="2160">4K · 2160p</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></div>
+              <div class="option-card"><label for="audio-format">♫ <span>Format audio</span></label><select id="audio-format"><option value="mp3">MP3</option><option value="m4a">M4A</option><option value="wav">WAV</option></select></div>
+              <div class="option-card"><label for="audio-quality">≋ <span>Qualité audio</span></label><select id="audio-quality"><option>Automatique</option><option>320 kbps</option><option>256 kbps</option><option>192 kbps</option></select></div>
+              <div class="option-card"><label for="speed">ϟ <span>Vitesse</span></label><select id="speed"><option>Max</option><option>Équilibrée</option></select></div>
             </div>
-            <div class="field quality-field"><div class="quality-head"><label for="quality">Qualité vidéo</label><span>Selon la source</span></div><div class="select-wrap"><select id="quality"><option value="best">Automatique · meilleure qualité</option><option value="2160">4K · 2160p</option><option value="1440">1440p</option><option value="1080">Full HD · 1080p</option><option value="720">HD · 720p</option><option value="480">480p</option><option value="360">360p</option></select></div><p class="hint">La résolution dépend du fichier original et des formats proposés par la source.</p></div>
-            <button class="primary-btn" id="submit-btn" type="submit"><span>↓</span> Lancer le téléchargement <b>↗</b></button>
-            <p class="legal-note">Utilisez uniquement des contenus que vous êtes autorisé à télécharger. Aucun DRM ni accès privé n'est contourné.</p>
+            <button class="download-btn" id="submit-btn" type="submit"><span>⇩</span> Télécharger maintenant <b>✦</b></button>
+            <p class="legal-note">Téléchargez uniquement les médias que vous êtes autorisé à utiliser. Les protections d'accès ne sont pas contournées.</p>
           </form>
-        </div>
+        </section>
 
-        <div class="right-column">
-          <div class="panel glass formats-panel"><div class="eyebrow muted">BUILT FOR YOUR FLOW</div><h3>Un studio.<br>Plusieurs possibilités.</h3><div class="format-chips"><span>MP4</span><span>MP3</span><span>M4A</span><span>WAV</span><span>4K*</span></div><div class="feature-line"><span class="feature-icon">◈</span><div><b>Conversion FFmpeg</b><small>Extraction et conversion audio/vidéo.</small></div></div><div class="feature-line"><span class="feature-icon">⌁</span><div><b>Outils spécialisés</b><small>yt-dlp, gallery-dl et spotDL.</small></div></div><small class="footnote">* Si la source le permet.</small></div>
-          <div class="panel glass tip-panel"><span class="tip-icon">✦</span><div><b>Petit conseil</b><p>Pour les meilleurs résultats, gardez FFmpeg à jour et choisissez « Automatique » si vous hésitez.</p></div></div>
-        </div>
-      </section>
+        <section class="panel tools-panel" id="tools">
+          <div class="tools-left"><div class="section-kicker">STUDIO MULTIFONCTION</div><h2>Outils puissants</h2><div class="tool-grid">
+            <button class="tool-tile" data-tool="video"><span>🎧</span><b>Vidéo → MP3</b><small>Extraire l'audio</small></button>
+            <button class="tool-tile" data-tool="audio"><span>≋</span><b>Convertisseur audio</b><small>MP3 · M4A · WAV</small></button>
+            <button class="tool-tile" data-tool="batch"><span>▱</span><b>Téléchargement par lot</b><small>Plusieurs liens</small></button>
+            <button class="tool-tile" data-tool="extract"><span>♫</span><b>Extraire l'audio</b><small>Depuis une vidéo</small></button>
+            <button class="tool-tile" data-tool="quality"><span>4K</span><b>Haute résolution</b><small>Selon la source</small></button>
+            <button class="tool-tile" data-tool="more"><span>＋</span><b>Plus d'outils</b><small>À venir</small></button>
+          </div></div>
+          <div class="tools-status"><div class="check-line"><i>✓</i> yt-dlp · spotDL · gallery-dl</div><div class="check-line"><i>✓</i> FFmpeg si installé</div><div class="check-line"><i>✓</i> Historique local</div><div class="check-line"><i>✓</i> Interface responsive</div><div class="check-line"><i>✓</i> Qualité source préservée</div><div class="signature">Simple. Puissant. Élégant.</div></div>
+        </section>
+      </div>
 
-      <section id="queue" class="activity-section">
-        <div class="section-heading"><div><div class="eyebrow muted">YOUR RECENT TASKS</div><h2>Activité récente</h2></div><button id="refresh-btn" class="text-btn">↻ Actualiser</button></div>
-        <div id="jobs-list" class="jobs-list glass"><div class="empty-state"><span>▤</span><b>Rien pour le moment</b><small>Vos téléchargements apparaîtront ici.</small></div></div>
-      </section>
-      <footer><span>SIMPLE STUDIO</span><span>Made for your media workflow · Runs locally</span></footer>
-    </main>
-  </div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="{{ url_for('static', filename='app.js') }}"></script>
-</body>
-</html>
+      <aside class="right-column">
+        <section class="panel preview-panel"><div class="panel-title"><span>◉ Aperçu média</span><span class="preview-tag">APERÇU</span></div><div class="preview-art"><div class="preview-glow"></div><div class="preview-mark">S</div><div class="preview-overlay"><span>APERÇU NON DISPONIBLE</span><small>Lancez une analyse pour préparer le média.</small></div></div><div class="preview-meta"><span>Votre média apparaîtra ici</span><span>— : —</span></div></section>
+        <section class="panel queue-panel" id="downloads"><div class="panel-title"><span>▣ Téléchargements en cours</span><span class="count-badge" id="active-count">0</span></div><div id="active-list" class="compact-list"><div class="mini-empty">Aucun téléchargement en cours.</div></div></section>
+        <section class="panel history-panel" id="history"><div class="panel-title"><span>◷ Historique récent</span><button id="refresh-btn" class="text-link">Voir tout →</button></div><div id="history-list" class="compact-list"><div class="mini-empty">Votre historique apparaîtra ici.</div></div></section>
+        <section class="panel system-panel" id="settings"><div class="panel-title"><span>⚙ État du système</span><button id="health-btn" class="text-link">Vérifier</button></div><div id="health-list"><div class="mini-empty">État des outils non vérifié.</div></div></section>
+      </aside>
+    </section>
+    <footer id="about"><span>◈ SIMPLE DOWNLOADER <i>•</i> Prêt à vous servir</span><span>FFmpeg · yt-dlp · gallery-dl · spotDL</span></footer>
+  </main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
