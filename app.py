@@ -120,7 +120,9 @@ def run_external(job_id: str, engine: str, url: str):
     else:
         command = ["spotdl", "download", url, "--output", str(DOWNLOAD_DIR / "{title}.{output-ext}")]
     update_job(job_id, status="downloading", message="Téléchargement en cours…")
-    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+    with jobs_lock:
+        processes[job_id] = process
     while process.poll() is None:
         if cancel_events.get(job_id) and cancel_events[job_id].is_set():
             process.terminate()
@@ -131,11 +133,9 @@ def run_external(job_id: str, engine: str, url: str):
                 process.wait()
             raise InterruptedError("Téléchargement annulé.")
         time.sleep(0.15)
-    captured, _ = process.communicate()
-    output = [line.rstrip()[-400:] for line in captured.splitlines()[-12:]]
-    if output:
-        update_job(job_id, log="\\n".join(output))
     code = process.returncode
+    with jobs_lock:
+        processes.pop(job_id, None)
     if code:
         raise RuntimeError(f"{engine} a terminé avec le code {code}. Vérifie que le lien est pris en charge.")
 
