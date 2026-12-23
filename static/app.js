@@ -7,6 +7,9 @@ const submit = document.querySelector("#submit-btn");
 const jobsList = document.querySelector("#jobs-list");
 const toast = document.querySelector("#toast");
 let toastTimer;
+const HISTORY_KEY = "simple-studio-history-v1";
+let archivedJobs = [];
+try { archivedJobs = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { archivedJobs = []; }
 
 function notify(message) {
   toast.textContent = message;
@@ -75,8 +78,17 @@ jobsList.addEventListener("click", async event => {\n  const button = event.targ
   try {
     const response = await fetch("/api/jobs");
     const jobs = await response.json();
-    document.querySelector("#nav-count").textContent = jobs.length;
-    jobsList.innerHTML = jobs.length ? jobs.map(renderJob).join("") : '<div class="empty-state"><span>▤</span><b>Rien pour le moment</b><small>Vos téléchargements apparaîtront ici.</small></div>';
+    const finished = jobs.filter(job => ["completed", "error", "cancelled"].includes(job.status));
+    const known = new Set(archivedJobs.map(job => job.id));
+    for (const job of finished) if (!known.has(job.id)) archivedJobs.unshift(job);
+    archivedJobs = archivedJobs.slice(0, 30);
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(archivedJobs)); } catch { /* storage may be unavailable */ }
+    const activeJobs = jobs.filter(job => !["completed", "error", "cancelled"].includes(job.status));
+    const currentIds = new Set(jobs.map(job => job.id));
+    const history = archivedJobs.filter(job => !currentIds.has(job.id));
+    const visibleJobs = [...activeJobs, ...finished, ...history].slice(0, 50);
+    document.querySelector("#nav-count").textContent = visibleJobs.length;
+    jobsList.innerHTML = visibleJobs.length ? visibleJobs.map(renderJob).join("") : '<div class="empty-state"><span>▤</span><b>Rien pour le moment</b><small>Vos téléchargements apparaîtront ici.</small></div>';
   } catch {
     notify("Impossible de récupérer l'activité.");
   }
