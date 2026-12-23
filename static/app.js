@@ -6,10 +6,10 @@ let historyCache = [];
 try { historyCache = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { historyCache = []; }
 function notify(message) { toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 3000); }
 function syncOptions() { const special = engine.value !== "ytdlp"; format.disabled = special; quality.disabled = special || ["mp3","m4a","wav"].includes(format.value); }
-engine.addEventListener("change", syncOptions); format.addEventListener("change", syncOptions); syncOptions();
+engine.addEventListener("change", syncOptions); format.addEventListener("change", () => { $("#audio-format").value = format.value === "best" ? "mp3" : format.value; syncOptions(); }); $("#audio-format").addEventListener("change", () => { format.value = $("#audio-format").value; syncOptions(); }); syncOptions();
 document.querySelectorAll(".source-tab").forEach(tab => tab.addEventListener("click", () => { document.querySelectorAll(".source-tab").forEach(item => item.classList.remove("selected")); tab.classList.add("selected"); engine.value = tab.dataset.engine; syncOptions(); }));
 $("#paste-btn").addEventListener("click", async () => { try { urlInput.value = await navigator.clipboard.readText(); } catch { notify("Presse-papiers indisponible : colle le lien dans le champ."); } });
-$("#analyze-btn").addEventListener("click", () => { if (!urlInput.value.trim()) { urlInput.focus(); notify("Colle d'abord un lien à analyser."); return; } notify("Lien prêt. Choisis tes options puis lance le téléchargement."); });
+$("#analyze-btn").addEventListener("click", () => { if (!urlInput.value.trim()) { urlInput.focus(); notify("Colle d'abord un lien."); return; } try { const parsed = new URL(urlInput.value.trim()); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error(); notify("Lien au bon format. La prise en charge sera vérifiée au lancement."); } catch { notify("Ce lien ne semble pas être une URL valide."); } });
 form.addEventListener("submit", async event => {
   event.preventDefault(); submit.disabled = true; submit.innerHTML = "Préparation…";
   try {
@@ -66,3 +66,8 @@ document.querySelectorAll("[data-tool]").forEach(button => button.addEventListen
   else notify("De nouveaux outils seront ajoutés prochainement.");
 }));
 refreshJobs(); setInterval(refreshJobs, 2500);
+
+document.querySelectorAll(".mobile-dock a").forEach(link => link.addEventListener("click", () => {
+  document.querySelectorAll(".mobile-dock a").forEach(item => item.classList.remove("dock-active"));
+  link.classList.add("dock-active");
+}));
