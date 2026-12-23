@@ -60,15 +60,18 @@ function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
 }
 function renderJob(job) {
-  const label = ({queued:"En attente",starting:"Préparation",downloading:"Téléchargement",processing:"Finalisation",completed:"Terminé",error:"Erreur"})[job.status] || job.status;
+  const label = ({queued:"En attente",cancelled:"Annulé",starting:"Préparation",downloading:"Téléchargement",processing:"Finalisation",completed:"Terminé",error:"Erreur"})[job.status] || job.status;
   const name = job.filename || job.url || "Téléchargement";
   const detail = [job.engine, job.format === "best" ? "Format source" : job.format.toUpperCase(), job.speed, job.eta ? "ETA " + job.eta : ""].filter(Boolean).join(" · ");
+  const active = ["queued","starting","downloading","processing"].includes(job.status);
   const action = job.status === "completed" && job.filename
     ? '<a class="text-btn" href="/api/files/' + encodeURIComponent(job.filename) + '">Enregistrer ↓</a>'
-    : '<span class="job-state">' + escapeHtml(label) + '</span>';
+    : active
+      ? '<button class="cancel-btn" data-cancel="' + escapeHtml(job.id) + '">Annuler</button>'
+      : '<span class="job-state">' + escapeHtml(label) + '</span>';
   return '<article class="job"><div class="job-icon">↓</div><div><div class="job-name" title="' + escapeHtml(name) + '">' + escapeHtml(name) + '</div><div class="job-meta">' + escapeHtml(detail) + (job.error ? " · " + escapeHtml(job.error) : "") + '</div><div class="progress"><i style="width:' + Math.max(0,Math.min(100,Number(job.progress)||0)) + '%"></i></div></div><div>' + action + '</div></article>';
 }
-async function refreshJobs() {
+jobsList.addEventListener("click", async event => {\n  const button = event.target.closest("[data-cancel]");\n  if (!button) return;\n  button.disabled = true;\n  try {\n    const response = await fetch("/api/jobs/" + encodeURIComponent(button.dataset.cancel) + "/cancel", {method:"POST"});\n    const data = await response.json();\n    if (!response.ok) throw new Error(data.error || "Annulation impossible.");\n    notify("Annulation demandée.");\n    await refreshJobs();\n  } catch (error) { notify(error.message); button.disabled = false; }\n});\n\nasync function refreshJobs() {
   try {
     const response = await fetch("/api/jobs");
     const jobs = await response.json();
