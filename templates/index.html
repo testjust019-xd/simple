@@ -40,6 +40,7 @@
             <button class="source-tab selected" data-engine="ytdlp">◎ Toutes sources</button><button class="source-tab" data-engine="ytdlp">▶ YouTube</button><button class="source-tab" data-engine="gallerydl">▣ Galeries</button><button class="source-tab" data-engine="spotdl">♫ Musique</button><button class="source-tab" data-engine="ytdlp">••• Autres</button>
           </div>
           <form id="download-form">
+            <select id="engine" class="sr-only" aria-label="Moteur"><option value="ytdlp">yt-dlp</option><option value="gallerydl">gallery-dl</option><option value="spotdl">spotDL</option></select>
             <label class="sr-only" for="url">Lien du média</label>
             <div class="url-field"><span class="url-symbol">↗</span><input id="url" type="url" placeholder="Collez l’URL ici… (YouTube, TikTok, Instagram, etc.)" required autocomplete="url"><button type="button" id="paste-btn" class="paste-btn">Coller</button><button class="analyze-btn" type="button" id="analyze-btn">⌕ Analyser</button></div>
             <div class="advanced-title"><span>⚙ Options avancées</span><span class="advanced-note">Qualité selon la source</span></div>
@@ -78,6 +79,7 @@
     <footer id="about"><span>◈ SIMPLE DOWNLOADER <i>•</i> Prêt à vous servir</span><span>FFmpeg · yt-dlp · gallery-dl · spotDL</span></footer>
   </main>
 </div>
+<nav class="mobile-dock" aria-label="Navigation rapide"><a class="dock-active" href="#home"><span>⌂</span><small>Accueil</small></a><a href="#downloads"><span>⇩</span><small>Downloads</small></a><a href="#tools"><span>✧</span><small>Outils</small></a><a href="#history"><span>◷</span><small>Historique</small></a><a href="#settings"><span>⚙</span><small>Réglages</small></a></nav>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body></html>
