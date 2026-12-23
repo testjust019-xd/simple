@@ -22,6 +22,9 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
 jobs: dict[str, dict] = {}
 jobs_lock = threading.Lock()
+cancel_events: dict[str, threading.Event] = {}
+processes: dict[str, subprocess.Popen] = {}
+MAX_ACTIVE_JOBS = 3
 ALLOWED_ENGINES = {"ytdlp", "gallerydl", "spotdl"}
 ALLOWED_FORMATS = {"best", "mp4", "mp3", "m4a", "wav"}
 ALLOWED_QUALITIES = {"best", "2160", "1440", "1080", "720", "480", "360"}
@@ -57,6 +60,9 @@ def update_job(job_id: str, **values):
 
 def progress_hook(job_id: str):
     def hook(data):
+        if cancel_events.get(job_id) and cancel_events[job_id].is_set():
+            from yt_dlp.utils import DownloadError
+            raise DownloadError("Téléchargement annulé par l’utilisateur.")
         status = data.get("status")
         if status == "downloading":
             total = data.get("total_bytes") or data.get("total_bytes_estimate") or 0
@@ -134,8 +140,17 @@ def worker(job_id: str, url: str, engine: str, output_format: str, quality: str)
         else:
             run_external(job_id, engine, url)
             update_job(job_id, status="completed", progress=100, message="Terminé — vérifie le dossier Téléchargements")
+    except InterruptedError:
+        update_job(job_id, status="cancelled", message="Téléchargement annulé", error="")
     except Exception as exc:
-        update_job(job_id, status="error", error=str(exc), message="Le téléchargement a échoué")
+        if cancel_events.get(job_id) and cancel_events[job_id].is_set():
+            update_job(job_id, status="cancelled", message="Téléchargement annulé", error="")
+        else:
+            message = str(exc).strip() or "Erreur inconnue."
+            update_job(job_id, status="error", error=message[:500], message="Le téléchargement a échoué")
+    finally:
+        with jobs_lock:
+            processes.pop(job_id, None)
 
 
 @app.get("/")
@@ -158,6 +173,10 @@ def create_download():
         return jsonify(error="Le choix du format est géré directement par cet outil pour ce moteur."), 400
     job_id = uuid.uuid4().hex[:12]
     with jobs_lock:
+        active = sum(1 for item in jobs.values() if item["status"] in {"queued", "starting", "downloading", "processing"})
+        if active >= MAX_ACTIVE_JOBS:
+            return jsonify(error=f"Limite atteinte : {MAX_ACTIVE_JOBS} téléchargements simultanés maximum.") , 429
+        cancel_events[job_id] = threading.Event()
         jobs[job_id] = {
             "id": job_id, "url": url, "engine": engine, "format": output_format,
             "quality": quality, "status": "queued", "progress": 0,
@@ -172,6 +191,22 @@ def list_jobs():
     with jobs_lock:
         result = sorted(jobs.values(), key=lambda item: item["created_at"], reverse=True)
         return jsonify(result[:50])
+
+
+@app.post("/api/jobs/<job_id>/cancel")
+def cancel_job(job_id):
+    with jobs_lock:
+        job = jobs.get(job_id)
+        if not job:
+            return jsonify(error="Tâche introuvable."), 404
+        if job["status"] not in {"queued", "starting", "downloading", "processing"}:
+            return jsonify(error="Cette tâche ne peut plus être annulée."), 409
+        cancel_events[job_id].set()
+        job["message"] = "Annulation en cours…"
+        process = processes.get(job_id)
+        if process and process.poll() is None and job["engine"] != "ytdlp":
+            process.terminate()
+    return jsonify(ok=True)
 
 
 @app.get("/api/jobs/<job_id>")
