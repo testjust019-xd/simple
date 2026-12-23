@@ -109,7 +109,8 @@ def run_ytdlp(job_id: str, url: str, output_format: str, quality: str):
         filename = ydl.prepare_filename(info)
         if output_format in {"mp3", "m4a", "wav"}:
             filename = str(Path(filename).with_suffix("." + output_format))
-        elif output_format == "mp4":
+        elif output_format in {"mp4", "best"}:
+            # yt-dlp merges the selected video/audio streams into MP4.
             filename = str(Path(filename).with_suffix(".mp4"))
         return Path(filename).name
 
