@@ -248,4 +248,4 @@ if __name__ == "__main__":
     print("\n  SIMPLE DOWNLOADER")
     print("  Open http://127.0.0.1:5000")
     print("  Downloads folder:", DOWNLOAD_DIR)
-    app.run(host="127.0.0.1", port=5000, debug=False, threaded=True)
+    app.run(host=os.getenv("HOST", "0.0.0.0"), port=int(os.getenv("PORT", "5000")), debug=False, threaded=True)
