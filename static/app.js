@@ -5,8 +5,20 @@ const HISTORY_KEY = "simple-downloader-history-v2";
 let historyCache = [];
 try { historyCache = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { historyCache = []; }
 function notify(message) { toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 3000); }
-function syncOptions() { const special = engine.value !== "ytdlp"; format.disabled = special; quality.disabled = special || ["mp3","m4a","wav"].includes(format.value); }
-engine.addEventListener("change", syncOptions); format.addEventListener("change", () => { $("#audio-format").value = format.value === "best" ? "mp3" : format.value; syncOptions(); }); $("#audio-format").addEventListener("change", () => { format.value = $("#audio-format").value; syncOptions(); }); syncOptions();
+function syncOptions() {
+  const special = engine.value !== "ytdlp";
+  if (special) { format.value = "best"; quality.value = "best"; }
+  format.disabled = special;
+  quality.disabled = special || ["mp3","m4a","wav"].includes(format.value);
+  $("#audio-format").disabled = special;
+}
+engine.addEventListener("change", syncOptions);
+format.addEventListener("change", () => {
+  if (["mp3","m4a","wav"].includes(format.value)) $("#audio-format").value = format.value;
+  syncOptions();
+});
+$("#audio-format").addEventListener("change", () => { format.value = $("#audio-format").value; syncOptions(); });
+syncOptions();
 document.querySelectorAll(".source-tab").forEach(tab => tab.addEventListener("click", () => { document.querySelectorAll(".source-tab").forEach(item => item.classList.remove("selected")); tab.classList.add("selected"); engine.value = tab.dataset.engine; syncOptions(); }));
 $("#paste-btn").addEventListener("click", async () => { try { urlInput.value = await navigator.clipboard.readText(); } catch { notify("Presse-papiers indisponible : colle le lien dans le champ."); } });
 $("#analyze-btn").addEventListener("click", () => { if (!urlInput.value.trim()) { urlInput.focus(); notify("Colle d'abord un lien."); return; } try { const parsed = new URL(urlInput.value.trim()); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error(); notify("Lien au bon format. La prise en charge sera vérifiée au lancement."); } catch { notify("Ce lien ne semble pas être une URL valide."); } });
