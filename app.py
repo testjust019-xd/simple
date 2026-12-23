@@ -106,13 +106,22 @@ def run_ytdlp(job_id: str, url: str, output_format: str, quality: str):
         opts["merge_output_format"] = "mp4"
     with YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=True)
-        filename = ydl.prepare_filename(info)
+        filename = Path(ydl.prepare_filename(info))
         if output_format in {"mp3", "m4a", "wav"}:
-            filename = str(Path(filename).with_suffix("." + output_format))
-        elif output_format in {"mp4", "best"}:
-            # yt-dlp merges the selected video/audio streams into MP4.
-            filename = str(Path(filename).with_suffix(".mp4"))
-        return Path(filename).name
+            filename = filename.with_suffix("." + output_format)
+        elif output_format == "mp4":
+            filename = filename.with_suffix(".mp4")
+        elif not filename.exists():
+            # If yt-dlp merged separate streams, the final extension may differ.
+            merged = filename.with_suffix(".mp4")
+            if merged.exists():
+                filename = merged
+            else:
+                matches = [p for p in filename.parent.glob(filename.stem + ".*")
+                           if p.is_file() and not p.name.endswith((".part", ".ytdl"))]
+                if matches:
+                    filename = max(matches, key=lambda p: p.stat().st_mtime)
+        return filename.name
 
 
 def run_external(job_id: str, engine: str, url: str):
